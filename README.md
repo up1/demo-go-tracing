@@ -1,5 +1,7 @@
 # Demo with observability
 * Distributed tracing
+  * [OpenTelemetry](https://opentelemetry.io/)
+  * [Jaeger](https://www.jaegertracing.io/)
 * Application metric
 
 ## Build images
