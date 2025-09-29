@@ -1,0 +1,26 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+      http:
+
+processors:
+  memory_limiter:
+    check_interval: 2s
+    limit_mib: 400
+
+exporters:
+  debug:
+    verbosity: detailed
+  otlphttp:
+    # Jaeger all-in-one gRPC endpoint inside the compose network
+    endpoint: jaeger:14250
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlphttp, debug]

@@ -1,0 +1,37 @@
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: jaeger
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14268:14268"  # HTTP ingest (optional)
+      - "14250:14250"  # gRPC ingest for Collector exporter
+      - "4317:4317"    # (Jaeger also exposes OTLP; not used here)
+      - "4318:4318"
+    environment:
+      - COLLECTOR_ZIPKIN_HOST_PORT=:9411
+      # insecure for demo purposes only
+      - COLLECTOR_OTLP_TLS_ENABLED=false
+
+  service-b:
+    build: ./service-b
+    container_name: service-b
+    environment:
+      - SERVICE_NAME=service-b
+      - DEPLOY_ENV=dev
+      - OTEL_EXPORTER_OTLP_ENDPOINT=jaeger:4317
+    expose:
+      - "8082"
+
+  service-a:
+    build: ./service-a
+    container_name: service-a
+    environment:
+      - SERVICE_NAME=service-a
+      - DEPLOY_ENV=dev
+      - DOWNSTREAM_URL=http://service-b:8082/work
+      - OTEL_EXPORTER_OTLP_ENDPOINT=jaeger:4317
+    ports:
+      - "8081:8081"
+    depends_on:
+      - service-b
